@@ -17,8 +17,8 @@ export class UpdateNoteDto {
 
         const payload = value as Record<string, unknown>
 
-        if (payload.title === null) {
-            throw new BadRequestException("Title can not be null");   
+        if (payload.title === null || payload.title === "") {
+            throw new BadRequestException("Title can not be null or empty");   
         }
 
         if (payload.body === null) {

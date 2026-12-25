@@ -1,12 +1,25 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger, OnApplicationShutdown } from "@nestjs/common";
 import { Pool, PoolClient, QueryResultRow } from 'pg';
 
 
 @Injectable()
-export class DatabaseService {
+export class DatabaseService implements OnApplicationShutdown {
     private readonly pool = new Pool({
-        connectionString: process.env.DATABASE_URL
+        connectionString: process.env.DATABASE_URL,
+        max: 10,
+        idleTimeoutMillis: 10_000,
+        connectionTimeoutMillis: 5_000
     });
+    private readonly logger = new Logger(DatabaseService.name);
+
+
+    constructor() {
+        this.pool.on('error', (err) => this.logger.error('Unexpected database connection error', err.stack))
+    }
+
+    onApplicationShutdown(signal?: string) {
+        this.pool.end();
+    }
 
     query<T extends QueryResultRow = any>(sql: string, params: unknown[] = []) {
         return this.pool.query<T>(sql, params)

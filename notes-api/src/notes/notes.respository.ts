@@ -33,24 +33,26 @@ export class NotesRepository {
 
         const hasTitle = payload.title !== undefined;
         const hasBody = payload.body !== undefined;
+
+        const fields: string [] = [];
+        const values: unknown [] = [];
         
-        if (hasTitle && hasBody) {
-            const result =  await this.dbService.query(
-                "UPDATE notes SET title = $1, body = $2, updated_at = NOW() WHERE id = $3 RETURNING *", 
-                [payload.title, payload.body, id])
-            return result.rows[0];
-            
-        } else if (hasTitle) {
-            const result = await this.dbService.query(
-                "UPDATE notes SET title = $1, updated_at = NOW() WHERE id = $2 RETURNING *", 
-                [payload.title, id])
-            return result.rows[0];
-        } else if (hasBody) {
-            const result =  await this.dbService.query(
-                "UPDATE notes SET body = $1, updated_at = NOW() WHERE id = $2 RETURNING *", 
-                [payload.body, id])
-            return result.rows[0];
+        if (hasTitle) {
+            values.push(payload.title);
+            fields.push(`title = $${values.length}`);
         }
+
+        if (hasBody) {
+            values.push(payload.body);
+            fields.push(`body = $${values.length}`);
+        }
+
+        values.push(id);
+        fields.push(`updated_at = NOW()`)
+
+        const result = await this.dbService.query(`UPDATE notes SET ${fields.join(", ")} WHERE id = $${values.length} RETURNING *`, [...values]);
+        
+        return result.rows[0];
     }
 
     async deleteNote(id: string) {
