@@ -26,16 +26,21 @@ export class UsersRepository {
     }
 
     async findCredentials(email: string) {
-        const result = await this.dbService.query<{user: User, passwordHash: string}>(
+        const result = await this.dbService.query<User & { password_hash: string }>(
             "SELECT id, name, email, password_hash, created_at FROM users WHERE email=$1", 
             [normalize(email)]
         );
-        
+
         if (result.rowCount === 0) {
             return null
         }
 
-        return result.rows[0] ?? null
+        const { password_hash, ...rest } = result.rows[0] || {};
+        
+        return {
+            user: rest, 
+            passwordHash: password_hash
+        }
     }
 
     async updatePasswordHash(email: string, passwordHash: string) {

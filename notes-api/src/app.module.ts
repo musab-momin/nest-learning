@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { NotesModule } from "./notes/notes.module.js";
 import { DatabaseModule } from "./database/database.module.js";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from "@nestjs/core";
 import { AllExceptionsFilter } from "./common/filters/all-expceptions.filter.js";
 import { ResponseInterceptor } from "./common/interceptors/response.interceptor.js";
 import { DtoValidation } from "./common/pipes/dto-validation.pipe.js";
@@ -10,6 +10,8 @@ import { validateEnv } from "./utils/helpers.js";
 import { UsersModule } from "./users/users.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { AuthenticationModule } from "@nestjs/authentication";
+import { minutes, normalizeIp, ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { accountEmail } from "./auth/account-email.js";
 
 @Module({
     imports: [
@@ -17,6 +19,18 @@ import { AuthenticationModule } from "@nestjs/authentication";
             isGlobal: true,
             validate: validateEnv
         }),
+        ThrottlerModule.forRoot([
+            // Per IP address, on every route.
+            { name: 'default', ttl: minutes(1), limit: 100 },
+            // Per email and IP address, wherever the request body names an account.
+            {
+                name: 'account',
+                ttl: minutes(15),
+                limit: 5,
+                skipIf: (context) => !accountEmail(context.switchToHttp().getRequest()),
+                getTracker: (req) => `${accountEmail(req)}|${normalizeIp(req.ip)}`,
+            },
+        ]),
         AuthenticationModule.forRootAsync({
             inject: [ConfigService],
             useFactory: (config) => ({
@@ -49,7 +63,11 @@ import { AuthenticationModule } from "@nestjs/authentication";
         {
             provide: APP_PIPE,
             useClass: DtoValidation
-        }
+        },
+        { 
+            provide: APP_GUARD, 
+            useClass: ThrottlerGuard 
+    }
     ]
 })
 export class AppModule{}

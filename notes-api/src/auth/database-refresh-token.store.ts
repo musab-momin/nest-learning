@@ -17,8 +17,8 @@ export class DatabaseRefreshToken implements RefreshTokenStore {
     
     async getRefreshToken(id: string): Promise<RefreshTokenRecord | undefined> {
         const result = await this.dbService.query<RefreshToken>(
-            "SELECT id, family_id, user_id, created_at, expires_at, used_at, family_expired_at, revoked, claims FROM refresh_tokens WHERE id=$1", 
-        [id]
+            "SELECT id, family_id, user_id, created_at, expires_at, used_at, family_expires_at, revoked, claims FROM refresh_tokens WHERE id=$1", 
+            [id]
         );
 
         if (result.rowCount === 0) {
@@ -43,8 +43,8 @@ export class DatabaseRefreshToken implements RefreshTokenStore {
     
     async saveRefreshToken(record: RefreshTokenRecord): Promise<void> {
         await this.dbService.query(
-            "INSERT INTO refresh_tokens (family_id, user_id, created_at, expires_at, family_expires_at, used_at, claims) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-            [record.familyId, record.userId, record.createdAt, record.expiresAt, record.familyExpiresAt, record.usedAt, record.claims]
+            "INSERT INTO refresh_tokens (id, family_id, user_id, created_at, expires_at, family_expires_at, used_at, claims) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+            [record.id, record.familyId, record.userId, record.createdAt, record.expiresAt, record.familyExpiresAt, record.usedAt, record.claims]
         );
 
         await this.dbService.query(

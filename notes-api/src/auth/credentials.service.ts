@@ -28,7 +28,7 @@ export class CredentialsService {
     async verify(email: string, password: string): Promise<User | null> {
         const record = await this.usersRepo.findCredentials(email);
         const valid = await this.passwordHasher.verify(password, record?.passwordHash);
-
+    
         if (!record || !valid) {
             return null
         }

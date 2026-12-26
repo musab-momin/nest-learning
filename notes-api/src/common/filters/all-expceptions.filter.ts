@@ -16,7 +16,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
         
         const errors = typeof exceptionResponse === "string" ? exceptionResponse :  
         'error' in exceptionResponse ? String(exceptionResponse.error) : exception.error
-
+        // console.log('~@@ PRINTER: >>> ', exception)
         response.status(status).json({
             success: false,
             statusCode: status,

@@ -4,6 +4,7 @@ import { CredentialsService } from "./credentials.service.js";
 import { SignUpDto } from "./dto/signup.dto.js";
 import { SignInDto } from "./dto/signin.dto.js";
 import lodash from "lodash";
+import { hours, minutes, SkipThrottle, Throttle } from "@nestjs/throttler";
 
 
 const { isNull } = lodash
@@ -16,6 +17,8 @@ export class AuthController {
         private readonly tokenService: TokenService
     ){}
 
+    @SkipThrottle({ account: true })
+    @Throttle({ default: { limit: 10, ttl: hours(1) } })
     @Post("sign-up")
     async registerUser(@Body() payload: SignUpDto) {
         const user = await this.credentialsService.registerUser({
@@ -27,11 +30,15 @@ export class AuthController {
     }
 
 
+    @Throttle({
+        default: { limit: 30, ttl: minutes(15) },
+        account: { limit: 5, ttl: minutes(15) },
+    })
     @Post("sign-in")
     @HttpCode(200)
     async loginUser(@Body() payload: SignInDto) {
         const user = await this.credentialsService.verify(payload.email, payload.password);
-        if (isNull(user)) {
+        if (!user) {
             throw new NotFoundException("Invalid user or password");
         }
         return this.tokenService.issue(user?.id, { method: "password", claims: { amr: ["pwd"] } })

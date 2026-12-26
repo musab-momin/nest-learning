@@ -1,5 +1,5 @@
 CREATE TABLE refresh_tokens(
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id TEXT PRIMARY KEY,
     family_id TEXT NOT NULL,
     user_id UUID NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW(),
