@@ -9,23 +9,23 @@ export class NotesService{
         private readonly notesRepo: NotesRepository
     ){}
 
-    async getNotes() {
-        return await this.notesRepo.getAllNotes();
+    async getNotes(userId: string) {
+        return await this.notesRepo.getAllNotes(userId);
     }
 
-    async getSingleNote(id: string) {
-        return await this.notesRepo.getSingleNote(id);
+    async getSingleNote(userId: string, id: string) {
+        return await this.notesRepo.getSingleNote(userId, id);
     }
 
-    async createNote(payload: CreateNote) {
-        return await this.notesRepo.createNote(payload);
+    async createNote(userId: string, payload: CreateNote) {
+        return await this.notesRepo.createNote(userId, payload);
     }
 
-    async updateNote(id: string, payload: UpdateNote) {
-        return await this.notesRepo.updateNote(id, payload);
+    async updateNote(userId: string, id: string, payload: UpdateNote) {
+        return await this.notesRepo.updateNote(userId, id, payload);
     }
 
-    async deleteNote(id: string) {
-        return await this.notesRepo.deleteNote(id);
+    async deleteNote(userId: string, id: string) {
+        return await this.notesRepo.deleteNote(userId, id);
     }
 }

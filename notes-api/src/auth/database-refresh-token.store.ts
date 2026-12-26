@@ -2,8 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { DatabaseService } from "../database/database.service.js";
 import { AuthenticationStorage, RefreshTokenRecord, RefreshTokenStore, TokenService } from "@nestjs/authentication";
 import type { RefreshToken } from "./auth-types.js";
-import { isNull, isObject } from "lodash";
+import lodash from "lodash";
 
+const { isNull, isObject } = lodash
 @Injectable()
 export class DatabaseRefreshToken implements RefreshTokenStore {
 

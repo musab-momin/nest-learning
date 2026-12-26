@@ -2,9 +2,11 @@ import { Public, TokenService } from "@nestjs/authentication";
 import { Body, Controller, HttpCode, NotFoundException, Post } from "@nestjs/common";
 import { CredentialsService } from "./credentials.service.js";
 import { SignUpDto } from "./dto/signup.dto.js";
-import { SignInDto } from "./dto/SignIn.dto.js";
-import { isNull } from "lodash";
+import { SignInDto } from "./dto/signin.dto.js";
+import lodash from "lodash";
 
+
+const { isNull } = lodash
 @Public()
 @Controller("auth")
 export class AuthController {

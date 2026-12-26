@@ -1,7 +1,8 @@
 import { BadRequestException } from "@nestjs/common";
-import { isArray, isEmpty, isNull, isString, isUndefined } from "lodash";
+import lodash from 'lodash';
 import { EMAIL_REGEX, REQUIRED_PASSWORD_SIZE } from "../../utils/constants.js";
 
+const { isNull, isUndefined, isEmpty, isArray, isString } = lodash
 export class SignUpDto {
     name!: string;
     email!: string;
