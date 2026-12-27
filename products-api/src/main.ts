@@ -1,31 +1,20 @@
-import { Controller, Get, Injectable, Module } from '@nestjs/common';
+
+import { ConsoleLogger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { NodeAdapter, type NestNodeApplication } from '@nestjs/platform-node';
+import { AppModule } from './app.module.js';
+import type { Env } from './config.js';
 
-@Injectable()
-class AppService {
-  getHello(): string {
-    return 'Hello World!';
-  }
-}
+const production = process.env.NODE_ENV === 'production';
+const app = await NestFactory.create<NestNodeApplication>(AppModule, new NodeAdapter(), {
+  // One JSON object per line in production; readable text in development.
+  logger: new ConsoleLogger({ json: production }),
+});
+app.useSecurityHeaders();
+app.enableShutdownHooks();
 
-@Controller()
-class AppController {
-  constructor(private readonly appService: AppService) {}
+const config = app.get<ConfigService<Env, true>>(ConfigService);
+app.enableCors({ origin: config.get('CORS_ORIGINS', { infer: true }) });
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
-  }
-}
-
-@Module({
-  controllers: [AppController],
-  providers: [AppService],
-})
-class AppModule {}
-
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
-}
-await bootstrap();
+await app.listen(config.get('PORT', { infer: true }));
